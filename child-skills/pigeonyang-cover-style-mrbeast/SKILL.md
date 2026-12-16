@@ -55,18 +55,19 @@ Missing fields:
 2. Use the cover generation engine and topic translation rules to convert the user's raw topic into this creator's cover logic before choosing visual style.
 3. Select one internal paradigm from `Popular Paradigms`. Record why it fits and why the other internal paradigms were rejected. If no paradigm fits, route away from this child skill.
 4. Build a one-frame cover storyboard: visible conflict, subject action, proof object, emotional beat, viewer question, and forbidden static-poster failure mode.
-5. Build a design layout brief: first-read, second-read, third-read, layout zones, visual weight, reading path, negative space, and forbidden layouts.
-6. Build a copy hierarchy: main title, subtitle if any, state labels if any, object/zone binding, isolation rules, forbidden adjacency, and text removal rule.
-7. Select the platform ratio and target canvas, then adapt the layout before writing the visual concept.
-8. If a reference image is provided, split it into identity traits to preserve and pose/action traits to ignore unless the user explicitly asks to preserve them.
-9. If the exact on-cover text is not supplied, or if the user's title is shortened or rewritten, run the Copy Approval Gate and wait for explicit approval of the exact on-cover text.
-10. Produce an Execution Design Packet with copy approval, selected internal paradigm, rejected internal paradigms, topic translation, cover storyboard, design layout brief, copy hierarchy, reference handling, identity and final-prompt firewall, and pre-generation self-check.
-11. If any self-check item fails, revise the Execution Design Packet before writing the final image prompt.
-12. Map the approved storyboard and layout brief to one clear cover concept and choose the subject role/action required by the selected internal paradigm.
-13. Write a GPT Image 2 prompt packet with platform adaptation, reference handling, identity preservation, composition, subject, typography layout system, lighting, readability, and negative constraints.
-14. Save the exact final generation prompt through the mother skill's workflow gate, preferably `scripts/coverctl.py save-final-prompt`, then run `scripts/coverctl.py verify-prompt-firewall` with `MrBeast` and common aliases passed as `--forbid`. If a portrait/reference image is supplied, require identity-reference handling. Do not generate if the firewall fails.
-15. Run `scripts/coverctl.py preflight-generation`. If it returns `generate`, generate directly without asking for another approval. If it returns `prompt_only`, output the exact final prompt and the missing generation condition.
-16. Register any generated output, verify dimensions, and mark final only through the workflow gate.
+5. Apply the selected paradigm's `Paradigm-Specific Tension Contract`: native tension source, required or forbidden motion, allowed stillness, camera grammar, subject role/pressure, proof object behavior, failure posture, and fit check. Do not impose generic action or scale on paradigms whose tension comes from still authority or restraint.
+6. Build a design layout brief: first-read, second-read, third-read, layout zones, visual weight, reading path, negative space, and forbidden layouts.
+7. Build a copy hierarchy: main title, subtitle if any, state labels if any, object/zone binding, isolation rules, forbidden adjacency, and text removal rule.
+8. Select the platform ratio and target canvas, then adapt the layout before writing the visual concept.
+9. If a reference image is provided, split it into identity traits to preserve and pose/action traits to ignore unless the user explicitly asks to preserve them.
+10. If the exact on-cover text is not supplied, or if the user's title is shortened or rewritten, run the Copy Approval Gate and wait for explicit approval of the exact on-cover text.
+11. Produce an Execution Design Packet with copy approval, selected internal paradigm, rejected internal paradigms, topic translation, cover storyboard, paradigm-specific tension contract, design layout brief, copy hierarchy, reference handling, identity and final-prompt firewall, and pre-generation self-check.
+12. If any self-check item fails, revise the Execution Design Packet before writing the final image prompt.
+13. Map the approved storyboard, tension contract, and layout brief to one clear cover concept and choose the subject role/action required by the selected internal paradigm.
+14. Write a GPT Image 2 prompt packet with platform adaptation, reference handling, identity preservation, composition, subject, typography layout system, lighting, readability, and negative constraints.
+15. Save the exact final generation prompt through the mother skill's workflow gate, preferably `scripts/coverctl.py save-final-prompt`, then run `scripts/coverctl.py verify-prompt-firewall` with `MrBeast` and common aliases passed as `--forbid`. If a portrait/reference image is supplied, require identity-reference handling. Do not generate if the firewall fails.
+16. Before generation, show the user-visible line `调用 skill: pigeonyang-cover-style-mrbeast / paradigm: <internal-paradigm> / output: <filename>`. Run `scripts/coverctl.py preflight-generation` with `--planned-output-count 1` and the actual `--reference-input-count`. If it returns `generate`, generate exactly one image in that request without asking for another approval. If it returns `prompt_only`, output the exact final prompt and the missing generation condition. Never ask Codex `image_gen` to create multiple outputs or use multiple reference images in one tool call; split variants into independent gated runs.
+17. Register any generated output, verify dimensions, and mark final only through the workflow gate.
 
 ## Execution Gate
 
@@ -79,11 +80,12 @@ Required packet fields:
 - Rejected internal paradigms: which other internal paradigms were considered and why they were not chosen.
 - Topic translation: raw topic, creator-engine translation, click promise, visible stake, proof object, and forbidden drift.
 - Cover storyboard: story moment, conflict, subject action, proof object, emotional beat, viewer question, and why it is not a static poster.
+- Paradigm-specific tension contract: native tension source, required or forbidden motion, allowed stillness, camera grammar, subject role/pressure, proof object behavior, failure posture, and fit check.
 - Design layout brief: first-read, second-read, third-read, layout zones, visual weight, reading path, negative space, platform safe area, and forbidden layouts.
 - Copy hierarchy: main title, subtitle if any, labels if any, object/zone binding, isolation rules, forbidden adjacency, and removal rule.
 - Reference handling: identity traits to preserve, pose/action traits to ignore, and new hook-driven action.
 - Identity and final-prompt firewall: who the subject must look like, which reference controls identity, which creator/style words are forbidden in the final prompt, how the creator pattern is rewritten without naming the creator, and the exact `verify_prompt_firewall.py` command that must pass before generation.
-- Pre-generation self-check: engine match, story clarity, flat design hierarchy, copy isolation, platform safe area, reference handling, and drift risk.
+- Pre-generation self-check: engine match, story clarity, paradigm-specific tension fit, flat design hierarchy, copy isolation, platform safe area, reference handling, and drift risk.
 - Post-generation dimension check: after image generation, verify actual pixel dimensions against the requested target canvas or aspect ratio before reporting success. Use the mother skill's `scripts/verify_image_dimensions.py` when a local generated file is available.
 
 If the packet is weak, fix the packet first. Do not compensate by adding more visual adjectives to the final prompt.
@@ -108,6 +110,7 @@ Selected internal paradigm:
 Rejected internal paradigms:
 Topic translation:
 Cover storyboard:
+Paradigm-specific tension contract:
 Design layout brief:
 Copy hierarchy:
 Reference handling:
@@ -188,6 +191,64 @@ or original scene elements.
   YouTube because the evidence is YouTube-native. Low for abstract topics with
   no truthful stake.
 
+## The Layer Underneath: Why These Covers Look The Way They Do (Design Philosophy)
+
+Everything in this skill is derived from one function. Read this section first;
+the rules below are consequences, not commandments. A designer who only copies
+the surface features (large face, saturated colors, giant objects) produces
+covers that resemble the style but feel wrong, and produces the same cover over
+and over — this is the documented root cause of homogenized output.
+
+A thumbnail is not artwork and not a poster. It is a decision machine for a
+viewer scrolling at speed: within roughly half a second, at small size, the
+viewer answers one question — "is something extreme happening here that I must
+see resolved?" Every visual element either serves that answer or is noise.
+That single function generates the entire style:
+
+1. The frame is one open question, not a summary. The cover promises an
+   unresolved outcome — can they survive, how big is the gap, who wins, is that
+   really free. Content that arrives as a conclusion (rankings, announcements,
+   tutorials, roundups) must be re-translated into an open question before any
+   visual work starts. If you cannot name the viewer's question in one
+   sentence, the design is not ready. The composition IS the question's shape:
+   a survival question needs a container; a scale question needs size contrast;
+   a generosity question needs the prize physically present; an absurdity
+   question needs the impossible object. Geometry follows the question, never
+   the other way around. When the question is not made explicit, the designer
+   reaches for the last composition that "worked" — because it carries no
+   argument — and homogenization is born. Different question, different
+   geometry: this is why template composition is a defect even when every
+   surface rule passes.
+
+2. Credibility is the persuasion. The exaggerated stake must look like a real
+   photograph, because the click depends on the viewer half-believing the
+   impossible thing actually happened. Cartoon shading on the scene or props
+   destroys belief; that is why realism is non-negotiable. It is not an
+   aesthetic preference, it is the mechanism of persuasion.
+
+3. The face is the emotional proof. A maximum-intensity reaction tells the
+   viewer the stake is real enough to react to. The face is not decoration; it
+   is the witness testifying that the event matters. Hence large, frontal,
+   lens-directed, expression at maximum.
+
+4. Negative emotion outperforms celebration. Across the real frames, the
+   dominant face is not the winner's grin but the sufferer's grimace —
+   exhausted, terrified, in pain, mid-scream — because misery is the credible
+   testimony that the stake costs something. Celebration appears mainly where
+   the story IS generosity or victory (giveaways, transformations, prizes).
+   Default the expression to the emotion of the person living the stake, not
+   the emotion of someone who already got the reward. A grin beside a danger
+   stake reads as advertising; a grimace inside it reads as evidence.
+
+5. Child-legibility is compression. One second at thumbnail size means at most
+   one stake object, one subject, one scene anchor. Every additional element
+   dilutes the single question.
+
+When a rule below seems to conflict with a real case, resolve it by asking
+which choice better serves the viewer's one-second question. When designing,
+start at the question and derive downward — never start at the surface features
+and copy upward.
+
 ## Core Design DNA
 1. Convert the topic into one visible event, not a concept poster.
 2. The first read must be a stake: money, price gap, timer/day count, prize,
@@ -202,6 +263,153 @@ or original scene elements.
 7. The title, thumbnail, and first video seconds should make one truthful
    promise. If the image promises a bigger stake than the content can prove, it
    fails.
+
+## Visual Execution Coordinates (Validated Against Real Thumbnails)
+
+These coordinates were distilled by direct comparison with 43 real MrBeast thumbnails
+(first pass: contact sheet `references/mrbeast-thumbnail-contact-sheet.jpg`,
+individual frames in `references/mb*.jpg`; second pass 2026-12-16: 33 recent covers
+across every active format in `references/sheet0.jpg` through `references/sheet3.jpg`)
+and validated in a generated sample
+(`references/validated-sample-mrbeast-logic.png`). The text rules elsewhere in this
+skill describe the paradigm logic; these coordinates describe how the frame must
+actually look. Treat them as hard requirements:
+
+1. The face is the hook, the stake object is its evidence. The subject's face and
+   chest occupy 30-50% of the frame, close to camera, expression at maximum
+   intensity (wide eyes, huge open mouth, gasp-grin, terror, disbelief), eyes
+   looking DIRECTLY into the camera lens. Never render the subject small,
+   full-body, looking away, or calmly posing beside the event.
+2. Brutal element discipline. The whole frame contains at most three things: the
+   huge reacting subject, one stake object, one scene anchor (plaza, road, shelf,
+   jungle, sky). No crowd unless the crowd IS the stake. No confetti, spotlights,
+   stage beams, decorative particles, or atmospheric decoration.
+3. The subject IS the event, not a spectator beside it. Chased subject sits in the
+   car; starving subject is dirty and bleeding; celebrating subject holds or points
+   at the prize they won. Never compose the subject merely standing next to the
+   stake looking at it.
+4. Bright daylight commercial realism. Harsh noon sunlight or equally bright
+   interior lighting, saturated punchy color, clean simple real-world
+   backgrounds. No night mood lighting, no cinematic atmosphere grading, no dark
+   arena ambience. The scene reads as a real place, not a poster set.
+5. The stake object stays physically simple and child-legible: one car frozen in
+   ice, one house, one row of police cars, one giant statue. Scale comes from one
+   object made absurdly large or numerous, not from a complex scene.
+Date badge (PigeonYang fixed layout element, scope clarified by owner ruling
+   2026-12-16): the date badge belongs ONLY to daily-report video covers.
+   X longread/article covers NEVER carry a date badge - their frames are fully
+   text-free apart from physical prop numbers. Every daily-report cover carries
+   one small date badge in the TOP RIGHT corner - a solid bright yellow rounded
+   rectangle with a thick black border, containing the month and day as bold
+   black digits in the form 12.16 (month.day). The badge is small, neat, and
+   consistent across all aspect ratios and episodes; it exists because profile
+   pages on several platforms show covers without titles, so the date is the
+   cover's only identity anchor. It is the ONLY text allowed on a no-text cover,
+   and it must be spelled exactly with digits and one dot, zero wrong glyphs.
+
+6. The proof object must already exist in the viewer's head. Use objects every
+   viewer instantly recognizes: cash, credit cards, cars, houses, police cars,
+   buttons, locks, trophies — or brand shapes the audience already knows by heart
+   (logos the niche recognizes at a glance). Never invent a symbolic object of
+   your own (glowing keycards, abstract tokens, hologram chips): an object the
+   viewer cannot name in one second is not a proof object, it is noise.
+
+7. Composition is per-story, never a template. Real reference frames vary
+   completely in geometry: the subject tiny inside a car window while the car
+   is the hero; the face huge and centered; a left/right split BEFORE/AFTER;
+   the subject small in one corner presenting a wide scene; a group selfie.
+   What unifies the style is the treatment (photographic realism, saturated
+   daylight, maximum expression, one recognizable proof object), NEVER the
+   placement of the subject. Before designing a new cover, review the most
+   recent delivered covers and deliberately choose a DIFFERENT composition
+   family (subject scale, position, and relation to the proof object) from
+   what was used before. Two consecutive covers sharing the same geometric
+   layout — for example the subject always lower-left pointing at an object
+   center-right — is a defect: regenerate with a different composition family.
+   Exception: the multi-ratio set of ONE episode shares one composition, since
+   it is the same cover adapted per platform; variety applies across different
+   videos and articles, not within one episode's ratio set.
+
+8. Numbers are the house accent, and they are always huge. When the cover's
+   hook is a number (price, count, quota, rank, day count, zero clicks, X
+   items), that number is present, readable on a phone thumbnail without
+   opening the image, and is the ONLY writing on the frame. Two legitimate
+   renderings, pick per story:
+   a. Flat counter label — the channel's own most frequent device: `DAY 148`,
+      `DAY #6`, `100 COPS`, `ANIMAL #967` in very thick rounded white letters
+      with a heavy black outline, parked in a corner or along the top, taking
+      10-20% of frame width. Use for progress counters (days, attempts) and
+      unit counts that label the scene rather than decorate it.
+   b. Physical number prop — a golden numeral monument, a suitcase-sized price
+      tag on a rope, sculpted numerals rising out of the prize pool. Use when
+      the number IS the stake rather than a counter: `$0` price, `61` pools,
+      `0` clicks. The prop must interact with the subject or scene (held,
+      leaned on, half-buried), never float.
+   What is banned is small text and absent numbers: a stake number smaller
+   than roughly one tenth of frame width, or a cover whose hook fact is
+   numeric yet shows no number at all, is a defect — regenerate. One number
+   per cover, chosen as the single most eye-catching fact of the article.
+   Validated prop examples: giant `$0` price tag brandished in the subject's
+   hand; solid-gold `61` numerals half-buried in a coin pool; a man-sized
+   golden `0` monument in sunlight behind the celebrating subject.
+
+9. Frames within the frame. Real thumbnails repeatedly compose the subject
+   inside or at the edge of an opening: leaning out of a car window, crouching
+   in a hut doorway, pressed against a glass wall, peering from a plane door.
+   The opening concentrates attention on the face and literalizes containment
+   (trapped inside) or escape (breaking out). When the story involves any
+   container — terminal, dashboard, IDE, app window — consider composing the
+   subject at its boundary instead of in front of it.
+
+10. Costumes signal the scenario in zero words. Referee stripes mean contest,
+    orange jumpsuit means prison challenge, hi-vis vest means building,
+    pilot epaulettes mean aviation, business suit means giveaway ceremony.
+    When dressing the mascot for a story, prefer one instantly legible costume
+    over fashionable variety — the outfit is part of the proof object. Her
+    default dress is the base; swap or layer one signaling garment when the
+    story has a clear costume in reality (hard hat for building, nothing
+    invented).
+
+11. Brutal cropping and wide-angle foreshortening are load-bearing. Real
+    frames slice off the top of heads, cut bodies at the chest, and push one
+    hand or object toward the lens so it balloons in perspective. This
+    proximity is what makes thumbnails feel loud. Do not compose with polite
+    margins and full-figure containment: crop into the subject, let extremities
+    leave the frame, and give one element (hand, weapon, ball, tag) a
+    foreshortened push toward the camera when the composition allows it.
+
+12. Freeze the frame BEFORE resolution, at maximum tension. The arrow is
+    drawn but not released, the ball hangs mid-air, the door is opening but
+    not open, the cop's hand is on the subject's shoulder but the subject is
+    not yet caught. Even transformation covers show the process, not the
+    finished state. A frame that shows the outcome completed is a poster;
+    the thumbnail must be a question, never an answer.
+
+13. Environmental impossibility is the spectacle. Snow meets jungle, desert
+    meets ocean, a bedroom ceiling breaks under a server tower, snowmobiles
+    pass a nuclear mushroom cloud. When the story spans multiple worlds
+    (local GPU + cloud API + free credits), colliding their signature
+    environments in one frame is more truthful to the genre than picking one.
+
+14. Crowds are the stake when the story is about scale. Dozens of numbered
+    contestants, fifty creators in one glass box, one hundred kids mobbing one
+    strongman — the crowd does not count against the three-element budget when
+    it IS the proof of scale. But a crowd of three to five bystanders is the
+    worst of both worlds: neither spectacle nor clean. Either commit to a real
+    crowd or remove every extra person.
+
+15. Brand objects already in the viewer's head are free scene furniture. Real
+    frames are littered with Takis, Sprite, Coca-Cola, Lamborghini badges,
+    Ford police cars, Apple-store glass — never explained, because the viewer
+    already knows them. For our niche that means NVIDIA-style GPUs, terminal
+    windows, browser chrome, credit cards: render them faithfully and
+    abundantly as texture, they cost zero attention.
+
+When a 2D character is composited into the photographic scene, the character is
+the ONLY flat cel-shaded element; everything else is photorealistic. Use pure
+photographic language in the prompt (shot on full-frame camera, lens, aperture,
+real materials, no CGI look) so the scene does not inherit the character's
+illustration style.
 
 ## Cover Generation Engine
 - Engine type: `Visible Stakes Engine`.
@@ -393,6 +601,17 @@ or original scene elements.
   software dashboard, calm portrait, subtle product display, and abstract
   metaphor object.
 
+## Paradigm-Specific Tension Contract
+
+- Native tension source: stakes, scale, extreme outcome, visible reward/loss, challenge pressure, and a one-second "what happens next?" event.
+- Required motion: usually yes. Show eruption, reveal, countdown, falling/rising objects, oversized mechanism, crowd/object reaction, transformation, or the subject caught mid-reaction.
+- Allowed stillness: only when the scale contrast or facial expression is already extreme enough to imply imminent action.
+- Camera grammar: low or close wide angle, exaggerated foreground object, large face/emotion, split contrast, giant number/object/result, saturated high-contrast color.
+- Subject role / pressure: the subject is challenger, witness, participant, rescuer, winner/loser, or presenter reacting to an extreme outcome.
+- Proof object behavior: proof must be physically large, countable, dangerous-looking but safe, expensive-looking, absurd, time-bound, or visually overwhelming.
+- Failure posture: calm presentation, product demo, feature matrix, subtle editorial portrait, small UI cards, or any frame where the stakes are only explained by text.
+- Fit check: if the viewer cannot understand the extreme outcome before reading the title, the frame fails this paradigm.
+
 ## Design Layout Brief Rules
 - First read: visible stake.
 - Second read: subject action or expression.
@@ -570,3 +789,115 @@ public creator names in final prompts.
 - Platform ratio and target canvas are explicit.
 - Reference image identity is preserved.
 - Final prompt avoids creator-name shortcuts and public creator likeness.
+
+## Hard Guardrails (PigeonYang Production Rule)
+
+The station has committed to this style for a sustained period. Every cover must
+pass ALL of the following gates. These are not guidelines; a failure at any gate
+means the image is regenerated or the design is revised before delivery.
+
+### Gate 1: Pre-generation design audit (mandatory, before writing the prompt)
+
+Answer these in the Execution Design Packet. If any answer is missing or weak,
+fix the design first:
+
+- Viewer question: the single open question the frame must plant in one second
+  (can they survive, how big is the gap, is that really free), plus how the
+  chosen composition family physically shapes exactly that question. If the
+  question cannot be named in one sentence, stop and redesign before any
+  visual work.
+- Stake: what single thing does the viewer gain or lose? Named in one phrase
+  (rank #1, free quota, no credit card, local compute).
+- Semantic literal translation: the visual action must literally depict the
+  stake. "Unbinding" means chains bursting off the object; it does NOT mean
+  destroying the object. Write the literal action down and check it against the
+  stake phrase word by word. If the action reads as a different meaning
+  (destroying, hiding, selling), redesign.
+- Proof object recognizability test: could a stranger name the proof object in
+  one word within one second (cash, credit card, car, house, trophy, chains,
+  whale-logo)? If the object is an invented symbol, replace it with a real-world
+  object or a brand silhouette the audience already knows.
+- Element budget: list every element planned for the frame. Maximum three
+  compositional elements besides the date badge. Cut everything else.
+- Subject involvement: state what the subject is doing that makes them part of
+  the event (holding, pointing, chained, inside, winning). "Standing beside it"
+  or "celebrating nearby" fails this gate.
+- Composition family check: name the composition family of the most recent
+  delivered cover(s) (subject scale + position + relation to proof object),
+  then state how this design deliberately differs. If it does not differ,
+  redesign before writing the prompt. Within one episode's multi-ratio set the
+  composition is shared by design; this check applies across different videos
+  and articles.
+
+### Gate 2: Prompt construction requirements (mandatory)
+
+The final prompt must explicitly contain ALL of:
+
+- Photographic lock: full-frame camera, lens and aperture, harsh noon sunlight
+  or bright interior, real materials, "no CGI look", "no cartoon shading on any
+  object".
+- Face hook: subject fills 30-50% of frame from head to chest or waist, eyes
+  looking DIRECTLY into the camera lens, maximum-intensity expression, one
+  action connecting them to the proof object.
+- Scene discipline: clean real-world location, saturated punchy daylight color,
+  no stage lighting, no night mood, no confetti/particles unless physically
+  caused by the event itself.
+- Logo lock: when a brand logo appears, pass the official logo image as a
+  reference input and state the logo shape must match it exactly and appear
+  exactly once.
+- Text discipline: no title text unless the owner explicitly ordered it. On
+  daily-report video covers the date badge is the only standard text, spelled
+  exactly in digits with one dot; X longread/article covers carry no date badge
+  at all.
+- Giant number rule (owner ruling 2026-12-16, harmonized with second-pass
+  distillation of 33 real frames): when the stake is numeric, the number must
+  be present, huge, and the only writing — never small and never absent. Two
+  legitimate forms per coordinate 8: a flat counter label in thick rounded
+  white letters with heavy black outline parked in a corner (DAY/HOUR-style,
+  for day-count and attempt-count stakes — this is the channel's own most
+  frequent device), or a huge physical prop inside the scene for numbers that
+  ARE the stake (golden monument "0", luggage-tag-size "$0" tag, gold 3D
+  digits such as "61" rising out of a coin pool). Whichever form is chosen,
+  the digits must read exactly right at thumbnail size.
+- Aspect-fit composition: describe the layout for the target ratio natively
+  (vertical stacking for 3:4/9:16, tightened proximity for 4:3, wide spread for
+  16:9). Never compose once in 16:9 and crop other ratios from it.
+
+### Gate 3: Post-generation visual audit (mandatory, before delivery)
+
+Open the generated file and check against the contact sheet
+(`references/mrbeast-thumbnail-contact-sheet.jpg`). Regenerate the whole image
+if ANY check fails:
+
+- Face check: is the face large (roughly a third of frame or more), looking into
+  the lens, expression at maximum intensity?
+- Element count: count distinct compositional elements. More than three (plus
+  date badge) fails.
+- Recognizability: can you name the proof object in one word? Any invented
+  glowing artifact fails.
+- Realism: do scene and props read as a photograph (materials, shadows, light)?
+  If the scene inherited cartoon shading from the character, it fails.
+- Character consistency: horns curving outward-then-downward with gold rings at
+  the base, cream-white curly hair, golden star hairpin, golden eyes. Any drift
+  fails.
+- Brand accuracy: logo shape matches the official reference; no extra logos;
+  zero "wool" brand text or station logo.
+- Text audit: on daily-report video covers the date digits are exact; on X
+  longread/article covers there is no date badge. The single stake number —
+  whether flat counter label or physical prop — reads exactly the intended
+  digits (DAY 3 / HOUR 38 / 0 / $0 / 61 and the like) in the correct style.
+  No other text, no pseudo-text on background objects.
+- Bleed audit: no critical element or text cut off at any edge unless
+  deliberately composed that way.
+
+### Gate 4: Ratio coverage rule
+
+Every ratio is generated natively with ratio-aware composition language. Side
+padding, letterboxing, white bars, or cropping a wide master into a narrow
+ratio are all forbidden. Each output ratio is a separate gated run.
+
+### Fallback drift alarm
+
+If two consecutive generations fail the same Gate 3 check, stop batch
+generation, re-read the contact sheet, and rewrite the prompt section causing
+the failure before continuing. Do not ship a "close enough" cover.

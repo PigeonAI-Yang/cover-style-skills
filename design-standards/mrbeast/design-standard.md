@@ -254,6 +254,17 @@ or original scene elements.
   software dashboard, calm portrait, subtle product display, and abstract
   metaphor object.
 
+## Paradigm-Specific Tension Contract
+
+- Native tension source: stakes, scale, extreme outcome, visible reward/loss, challenge pressure, and a one-second "what happens next?" event.
+- Required motion: usually yes. Show eruption, reveal, countdown, falling/rising objects, oversized mechanism, crowd/object reaction, transformation, or the subject caught mid-reaction.
+- Allowed stillness: only when the scale contrast or facial expression is already extreme enough to imply imminent action.
+- Camera grammar: low or close wide angle, exaggerated foreground object, large face/emotion, split contrast, giant number/object/result, saturated high-contrast color.
+- Subject role / pressure: the subject is challenger, witness, participant, rescuer, winner/loser, or presenter reacting to an extreme outcome.
+- Proof object behavior: proof must be physically large, countable, dangerous-looking but safe, expensive-looking, absurd, time-bound, or visually overwhelming.
+- Failure posture: calm presentation, product demo, feature matrix, subtle editorial portrait, small UI cards, or any frame where the stakes are only explained by text.
+- Fit check: if the viewer cannot understand the extreme outcome before reading the title, the frame fails this paradigm.
+
 ## Design Layout Brief Rules
 - First read: visible stake.
 - Second read: subject action or expression.
